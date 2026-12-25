@@ -18,6 +18,8 @@ def evaluate_pyfile(file_path):
     Evaluate a python file using static analysis to ensure its security.
     This function parses the file content using the AST module and checks for 
     potentially dangerous imports and function calls.
+
+    This function only be used when docker is unavailable.
     
     Args:
         file_path (str): path to the python file.

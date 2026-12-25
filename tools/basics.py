@@ -185,9 +185,9 @@ def search(query: str) -> str:
                 results.append(f"{i}. {title}\n   Link: {link}\n   Snippet: {snippet}\n")
         
         if not results:
-            return "After search, no results found."
+            return "No results found."
             
-        return "After search, here are the results:\n\n" + "\n".join(results)
+        return "Here are the results:\n\n" + "\n".join(results)
     
     except Exception as e:
         return f"An error occurred during searching: {e}"
