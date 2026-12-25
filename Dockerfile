@@ -7,6 +7,7 @@ WORKDIR /app
 # Install system dependencies
 # git is often useful for agents
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     git \
     chromium \
     chromium-driver \
@@ -16,7 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 
 # Install any needed packages specified in requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2.2" "certifi>=2026.10.19" && \
+    pip install --no-cache-dir -r requirements.txt
 
 # Copy the current directory contents into the container at /app
 COPY . .
