@@ -14,15 +14,6 @@
 - **動態擴充 (Extensibility)**: 代理可在運行時編寫並載入自定義 Python 函數 (`runtime/custom_functions.py`)。
 - **本地模型支援**: 專為 LM Studio 等本地推論伺服器設計，相容 OpenAI API 格式。
 
-## 專案結構 (Project Structure)
-
-- `agent/`: 代理的核心邏輯、提示詞管理 (Prompts) 與回應解析器 (Parser)。
-- `tools/`: 內建工具庫 (檔案操作、安全性檢查、基礎工具)。
-- `config.py`: 設定檔對應 (API URL, 模型名稱, 參數設定)。
-- `runtime/`: 存放執行時期的產物，包含輸出紀錄與動態新增的函數。
-- `workspace/`: 代理操作檔案的安全工作區。
-- `main.py`: 程式啟動點。
-
 ## 快速開始 (Getting Started)
 
 ### 前置需求
@@ -64,6 +55,15 @@ SETTINGS = {
 ## 安全機制
 
 為了保護您的電腦，此環境實作了路徑防護機制 (`tools/safety.py`)。代理僅被允許存取與修改 `workspace/` 目錄及其子目錄下的檔案，任何嘗試存取外部路徑的操作都會被拒絕。
+
+## 專案結構 (Project Structure)
+
+- `agent/`: 代理的核心邏輯、提示詞管理 (Prompts) 與回應解析器 (Parser)。
+- `tools/`: 內建工具庫 (檔案操作、安全性檢查、基礎工具)。
+- `config.py`: 設定檔對應 (API URL, 模型名稱, 參數設定)。
+- `runtime/`: 存放執行時期的產物，包含輸出紀錄與動態新增的函數。
+- `workspace/`: 代理操作檔案的安全工作區。
+- `main.py`: 程式啟動點。
 
 ## TODO
 
