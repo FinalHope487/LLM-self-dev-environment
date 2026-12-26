@@ -2,8 +2,6 @@
 This file stores custom functions added by the agent.
 """
 
-
-
 import sys
 import inspect
 

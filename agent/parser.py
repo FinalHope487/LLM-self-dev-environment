@@ -13,7 +13,8 @@ def parse_text_function_call(text: str):
     
     Returns:
         dict: {'function': str, 'args': dict} if successful
-        None: if pattern not found or validation fails
+        str: error message if the call is malformed
+        None: if no call is found
     """
     # Regex pattern: *used function_name(...) *
     pattern = r"\*used\s+([a-zA-Z_]\w*)\s*\((.*?)\)\s*\*"
@@ -22,10 +23,10 @@ def parse_text_function_call(text: str):
     
     if not match:
         return None
-    
+
     func_name = match.group(1)
     args_str = match.group(2)
-    
+
     args = {}
     if not args_str.strip():
         return {"function": func_name, "args": args}
@@ -35,14 +36,16 @@ def parse_text_function_call(text: str):
         tree = ast.parse(dummy_code)
         
         if not isinstance(tree.body[0], ast.Expr) or not isinstance(tree.body[0].value, ast.Call):
-            print("Format Error: extracted string is not a valid call parameter list.")
-            return None
+            msg = "Format Error: extracted string is not a valid call parameter list."
+            print(msg)
+            return msg
             
         call_node = tree.body[0].value
         
         if call_node.args:
-            print("Format Error: Positional arguments are not allowed. Use key=value.")
-            return None
+            msg = "Format Error: Positional arguments are not allowed. Use key=value."
+            print(msg)
+            return msg
             
         for keyword in call_node.keywords:
             key = keyword.arg
@@ -52,14 +55,17 @@ def parse_text_function_call(text: str):
                 val = ast.literal_eval(value_node)
                 args[key] = val
             except ValueError:
-                print(f"Format Error: Argument '{key}' has a non-literal value.")
-                return None
+                msg = f"Format Error: Argument '{key}' has a non-literal value."
+                print(msg)
+                return msg
         
         return {"function": func_name, "args": args}
 
     except SyntaxError as e:
-        print(f"Syntax Error in arguments: {e}")
-        return None
+        msg = f"Syntax Error in arguments: {e}"
+        print(msg)
+        return msg
     except Exception as e:
-        print(f"Unexpected parsing error: {e}")
-        return None
+        msg = f"Unexpected parsing error: {e}"
+        print(msg)
+        return msg

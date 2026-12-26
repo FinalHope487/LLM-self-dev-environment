@@ -35,9 +35,24 @@ def add_custom_function(content: str) -> None:
         # Validate syntax
         ast.parse(content)
         
-        with open(CUSTOM_FUNCTIONS_FILE, "a", encoding="utf-8") as f:
-            f.write("\n\n" + content + "\n")
+        with open(CUSTOM_FUNCTIONS_FILE, "r", encoding="utf-8") as f:
+            lines = f.readlines()
             
+        insert_pos = -1
+        for i, line in enumerate(lines):
+            if line.strip() == "import sys":
+                if i + 1 < len(lines) and lines[i+1].strip() == "import inspect":
+                    insert_pos = i
+                    break
+        
+        if insert_pos != -1:
+            lines.insert(insert_pos, "\n" + content + "\n")
+            with open(CUSTOM_FUNCTIONS_FILE, "w", encoding="utf-8") as f:
+                f.writelines(lines)
+        else:
+            with open(CUSTOM_FUNCTIONS_FILE, "a", encoding="utf-8") as f:
+                f.write("\n\n" + content + "\n")
+
         print(f"Added custom function to {CUSTOM_FUNCTIONS_FILE}")
     except SyntaxError as e:
         print(f"Error adding function: Syntax Invalid - {e}")
@@ -170,9 +185,9 @@ def search(query: str) -> str:
                 results.append(f"{i}. {title}\n   Link: {link}\n   Snippet: {snippet}\n")
         
         if not results:
-            return "After search, no results found."
+            return "No results found."
             
-        return "After search, here are the results:\n\n" + "\n".join(results)
+        return "Here are the results:\n\n" + "\n".join(results)
     
     except Exception as e:
         return f"An error occurred during searching: {e}"
@@ -191,6 +206,7 @@ def extract_url(url: str) -> str:
         options.add_argument("--headless=new") 
         options.add_argument("--disable-gpu")
         options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage") # to avoid memory leak
         options.add_argument("--window-size=1920,1080")
         options.add_argument("--log-level=3")
     
@@ -283,27 +299,20 @@ def extract_url(url: str) -> str:
         
 # ==========================================
 
-def run_python(file_path: str) -> str:
+def run_terminal(command: str, timeout=30) -> str:
     """
-    Run a python file.
+    Run a terminal command. (e.g. pip install, npm install, etc.)
     Args:
-        file_path (str): file path.
+        command (str)
+        timeout (float): default 30s
     """
     try:
-        full_path = _resolve_path(file_path)
-        
-        if not is_safe_path(full_path):
-            return "Error: Path is not safe to execute."
-            
-        if not os.path.exists(full_path):
-            return "Error: File does not exist."
-            
-        # Run subprocess
         result = subprocess.run(
-            [sys.executable, full_path],
+            command,
+            shell=True,
             capture_output=True,
             text=True,
-            timeout=30 # 30 seconds timeout
+            timeout=timeout # 30 seconds timeout
         )
         
         output = f"STDOUT:\n{result.stdout}\n"
@@ -315,7 +324,7 @@ def run_python(file_path: str) -> str:
     except subprocess.TimeoutExpired:
         return "Error: Execution timed out."
     except Exception as e:
-        return f"Error running python file: {e}"
+        return f"Error running terminal command: {e}"
 
 def terminate() -> None:
     """
@@ -333,6 +342,7 @@ functions = inspect.getmembers(
         x.__name__.startswith('is')
     )
 )
+
 functions_dict = {}
 for func in functions:
     functions_dict[func[0]] = func[1]

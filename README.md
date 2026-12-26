@@ -35,7 +35,7 @@
 安裝專案所需的 Python 套件：
 
 ```bash
-pip install openai pydantic keyboard requests beautifulsoup4
+pip install openai pydantic requests beautifulsoup4
 ```
 
 ### 設定 (Configuration)
